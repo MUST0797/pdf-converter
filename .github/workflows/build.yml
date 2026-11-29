@@ -77,6 +77,10 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.musthafa --project-name pdf_converter .
 
+      - name: Set app name
+        run: |
+          sed -i 's/android:label="[^"]*"/android:label="PDF Teams"/' android/app/src/main/AndroidManifest.xml
+
       - name: Remove default test
         run: rm -rf test
 
