@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'office_tools.dart';
 import 'pdf_image.dart';
+import 'pdf_tools.dart';
 import 'pdf_to_docx.dart';
 
 void main() => runApp(const PdfApp());
@@ -23,7 +24,7 @@ class PdfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'PDF Converter',
+      title: 'PDF Teams',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: Colors.red,
@@ -131,10 +132,16 @@ class HomeScreen extends StatelessWidget {
                   onConvert: pdfToDocx))),
       _Tool('PDF → Image', Icons.photo_library, true,
           () => _go(context, const PdfToImageScreen())),
+      _Tool('Compress PDF', Icons.compress, true,
+          () => _go(context, const PdfCompressScreen())),
+      _Tool('Merge PDF', Icons.merge_type, true,
+          () => _go(context, const PdfMergeScreen())),
+      _Tool('Remove Pages', Icons.content_cut, true,
+          () => _go(context, const PdfRemovePagesScreen())),
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PDF Converter'),
+        title: const Text('PDF Teams'),
         actions: [
           IconButton(
             icon: const Icon(Icons.folder),
