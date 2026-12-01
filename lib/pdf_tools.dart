@@ -660,3 +660,25 @@ class _PdfRemovePagesScreenState extends State<PdfRemovePagesScreen> {
     );
   }
 }
+
+
+final List<sf.PdfDocument> _keep = [];
+
+// Copies every page of every PDF into dest (keeps text and images)
+Future<void> _mergeInto(sf.PdfDocument dest, List<List<int>> all) async {
+  for (final s in _keep) {
+    s.dispose();
+  }
+  _keep.clear();
+  dest.pageSettings.margins.all = 0;
+  for (final bytes in all) {
+    final src = sf.PdfDocument(inputBytes: bytes);
+    _keep.add(src);
+    for (var i = 0; i < src.pages.count; i++) {
+      final sp = src.pages[i];
+      dest.pageSettings.size = sp.size;
+      final np = dest.pages.add();
+      np.graphics.drawPdfTemplate(sp.createTemplate(), Offset.zero);
+    }
+  }
+}
