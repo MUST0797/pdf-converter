@@ -18,19 +18,7 @@ dependencies:
   xml: ^6.5.0
   syncfusion_flutter_pdf: any
   printing: ^5.13.0
-    image: ^4.1.0
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_launcher_icons: ^0.14.3
-
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: "assets/icon.png"
-  adaptive_icon_background: "#1565C0"
-  adaptive_icon_foreground: "assets/icon.png"
+  image: any
 
 flutter:
   uses-material-design: true
