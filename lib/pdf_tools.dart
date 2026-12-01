@@ -390,7 +390,7 @@ class _PdfMergeScreenState extends State<PdfMergeScreen> {
       for (final it in _items) {
         all.add(await File(it.path).readAsBytes());
       }
-      sf.PdfDocument.merge(doc, all);
+            await _mergeInto(doc, all);
       final out = Uint8List.fromList(await doc.save());
       doc.dispose();
       final dir = await pdfDir();
