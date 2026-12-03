@@ -696,11 +696,20 @@ Future<File> docxToPdf(String path, String name) async {
 
   final styles = _loadStyles(archive);
   final docRels = _loadRels(archive, 'word/document.xml');
-  String? refPath(String tag) {
-    final id = sect?.getElement(tag)?.getAttribute('r:id');
+    String? refPath(String tag) {
+    final refs = sect?.findElements(tag).toList() ?? <XmlElement>[];
+    XmlElement? pick;
+    for (final r in refs) {
+      final t = r.getAttribute('w:type');
+      if (t == null || t == 'default') {
+        pick = r;
+        break;
+      }
+    }
+    pick ??= refs.isEmpty ? null : refs.first;
+    final id = pick?.getAttribute('r:id');
     return id == null ? null : docRels[id];
-  }
-
+    }
   // Build the PDF; fit < 1 shrinks text a little (used when only a few rows
   // spill over to an extra page)
   Future<Uint8List> render(double fit) async {
