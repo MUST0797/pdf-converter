@@ -26,6 +26,7 @@ class InfoResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+          if (true) return ResultScreen(file: file, info: info);
     return Scaffold(
       appBar: AppBar(title: const Text('Done')),
       body: Padding(
