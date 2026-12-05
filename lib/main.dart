@@ -102,6 +102,22 @@ void snack(BuildContext c, String msg) {
   ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(msg)));
 }
 
+// Opens the phone Save-as dialog (choose folder + rename)
+Future<void> saveToPhone(BuildContext context, File file) async {
+  try {
+    final bytes = await file.readAsBytes();
+    final out = await FilePicker.platform.saveFile(
+      dialogTitle: 'Save file',
+      fileName: file.path.split('/').last,
+      bytes: bytes,
+    );
+    if (!context.mounted) return;
+    snack(context, out == null ? 'Save cancel aachu' : 'Saved ✅');
+  } catch (e) {
+    if (context.mounted) snack(context, 'Save aagala: $e');
+  }
+}
+
 // ---------- Home ----------
 
 class HomeScreen extends StatelessWidget {
@@ -151,10 +167,11 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       body: GridView.count(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
         crossAxisCount: 2,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 1.1,
         children: items.map((t) => _ToolCard(t)).toList(),
       ),
     );
@@ -189,10 +206,12 @@ class _ToolCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(tool.icon, size: 48),
-            const SizedBox(height: 12),
+            Icon(tool.icon, size: 32),
+            const SizedBox(height: 8),
             Text(tool.title,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
             if (!tool.ready)
               const Padding(
                 padding: EdgeInsets.only(top: 4),
@@ -420,7 +439,8 @@ class _TxtToPdfScreenState extends State<TxtToPdfScreen> {
 
 class ResultScreen extends StatelessWidget {
   final File file;
-  const ResultScreen({super.key, required this.file});
+  final String? info;
+  const ResultScreen({super.key, required this.file, this.info});
 
   @override
   Widget build(BuildContext context) {
@@ -434,6 +454,12 @@ class ResultScreen extends StatelessWidget {
             const Icon(Icons.check_circle, size: 80, color: Colors.green),
             const SizedBox(height: 16),
             Text(file.path.split('/').last, textAlign: TextAlign.center),
+            if (info != null) ...[
+              const SizedBox(height: 12),
+              Text(info!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
             const SizedBox(height: 32),
             SizedBox(
               width: double.infinity,
@@ -450,6 +476,15 @@ class ResultScreen extends StatelessWidget {
                 onPressed: () => Share.shareXFiles([XFile(file.path)]),
                 icon: const Icon(Icons.share),
                 label: const Text('Share'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: () => saveToPhone(context, file),
+                icon: const Icon(Icons.save_alt),
+                label: const Text('Save to phone (folder / rename)'),
               ),
             ),
             const SizedBox(height: 12),
@@ -560,6 +595,10 @@ class _MyFilesScreenState extends State<MyFilesScreen> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          IconButton(
+                            icon: const Icon(Icons.save_alt),
+                            onPressed: () => saveToPhone(context, f),
+                          ),
                           IconButton(
                             icon: const Icon(Icons.share),
                             onPressed: () =>
