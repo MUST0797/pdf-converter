@@ -49,6 +49,27 @@ jobs:
         run: flutter create --platforms=android --org com.musthafa --project-name pdf_converter .
 
       - name: Set app name
+
+      - name: App icon from logo
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          cands = [f for f in os.listdir('.') if f.lower().split('.')[0] in ('icon', 'logo') and f.lower().rsplit('.', 1)[-1] in ('png', 'jpg', 'jpeg', 'webp')]
+          if cands:
+              im = Image.open(cands[0]).convert('RGBA')
+              side = max(im.size)
+              sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+              sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+              for d, s in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+                  folder = f'android/app/src/main/res/mipmap-{d}'
+                  os.makedirs(folder, exist_ok=True)
+                  sq.resize((s, s), Image.LANCZOS).save(f'{folder}/ic_launcher.png')
+              print('icon updated from', cands[0])
+          else:
+              print('no logo file, default icon kept')
+          PY
         run: |
           sed -i 's/android:label="[^"]*"/android:label="PDF Teams"/' android/app/src/main/AndroidManifest.xml
 
