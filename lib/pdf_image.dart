@@ -172,9 +172,18 @@ class ImagesResultScreen extends StatelessWidget {
               title: Text('Page ${i + 1}'),
               subtitle: Text('$kb KB'),
               onTap: () => OpenFilex.open(f.path),
-              trailing: IconButton(
-                icon: const Icon(Icons.share),
-                onPressed: () => Share.shareXFiles([XFile(f.path)]),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.save_alt),
+                    onPressed: () => saveToPhone(context, f),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.share),
+                    onPressed: () => Share.shareXFiles([XFile(f.path)]),
+                  ),
+                ],
               ),
             ),
           );
