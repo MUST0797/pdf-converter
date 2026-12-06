@@ -24,7 +24,7 @@ class PdfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'PDF Teams',
+      title: 'PDF Converter - Easy Convert',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorSchemeSeed: Colors.red,
@@ -155,9 +155,14 @@ class HomeScreen extends StatelessWidget {
       _Tool('Remove Pages', Icons.content_cut, true,
           () => _go(context, const PdfRemovePagesScreen())),
     ];
+    final w = MediaQuery.of(context).size.width;
+    const tile = 116.0;
+    const gap = 14.0;
+    final pad = ((w - tile * 2 - gap) / 2).clamp(12.0, 200.0).toDouble();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PDF Teams'),
+        title: const Text('PDF Converter - Easy Convert',
+            style: TextStyle(fontSize: 18)),
         actions: [
           IconButton(
             icon: const Icon(Icons.folder),
@@ -167,12 +172,15 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
       body: GridView.count(
-        padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
+        padding: EdgeInsets.symmetric(horizontal: pad, vertical: 16),
         crossAxisCount: 2,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
+        mainAxisSpacing: gap,
+        crossAxisSpacing: gap,
         childAspectRatio: 1.1,
-        children: items.map((t) => _ToolCard(t)).toList(),
+        children: [
+          for (var i = 0; i < items.length; i++)
+            _ToolCard(items[i], _tileColors[i % _tileColors.length]),
+        ],
       ),
     );
   }
@@ -189,15 +197,28 @@ class _Tool {
   _Tool(this.title, this.icon, this.ready, this.onTap);
 }
 
+const _tileColors = <Color>[
+  Color(0xFFEF6C00), // Image -> PDF  (orange)
+  Color(0xFF1E88E5), // TXT -> PDF    (blue)
+  Color(0xFF3949AB), // DOCX -> PDF   (indigo)
+  Color(0xFF00897B), // PDF -> DOCX   (teal)
+  Color(0xFF8E24AA), // PDF -> Image  (purple)
+  Color(0xFF43A047), // Compress      (green)
+  Color(0xFFD81B60), // Merge         (pink)
+  Color(0xFFE53935), // Remove Pages  (red)
+];
+
 class _ToolCard extends StatelessWidget {
   final _Tool tool;
-  const _ToolCard(this.tool);
+  final Color color;
+  const _ToolCard(this.tool, this.color);
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final bg = Color.alphaBlend(color.withOpacity(0.16), Colors.white);
     return Card(
-      color: tool.ready ? cs.primaryContainer : cs.surfaceContainerHighest,
+      color: bg,
+      elevation: 1,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: tool.ready
@@ -206,12 +227,14 @@ class _ToolCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(tool.icon, size: 32),
-            const SizedBox(height: 8),
+            Icon(tool.icon, size: 28, color: color),
+            const SizedBox(height: 6),
             Text(tool.title,
                 textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    color: Colors.black87)),
             if (!tool.ready)
               const Padding(
                 padding: EdgeInsets.only(top: 4),
