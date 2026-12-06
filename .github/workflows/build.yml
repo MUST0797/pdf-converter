@@ -50,7 +50,7 @@ jobs:
 
       - name: Set app name
         run: |
-          sed -i 's/android:label="[^"]*"/android:label="PDF Teams"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="PDF Converter - Easy Convert"/' android/app/src/main/AndroidManifest.xml
 
       - name: App icon from logo
         run: |
