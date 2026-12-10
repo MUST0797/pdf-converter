@@ -149,7 +149,8 @@ class _Block {
   final double w;
   final double h;
   final String? align;
-  _Block(this.widget, this.w, this.h, [this.align]);
+  final double? x;
+  _Block(this.widget, this.w, this.h, [this.align, this.x]);
 }
 
 class _Part {
@@ -483,15 +484,21 @@ _PRes _paragraph(XmlElement p, _Ctx ctx, double width) {
     ]) {
       final b = _drawing(inl, ctx, width);
       if (b != null) {
-        final al =
-            inl.getElement('wp:positionH')?.getElement('wp:align')?.innerText;
-        blocks.add(al == null ? b : _Block(b.widget, b.w, b.h, al));
+        final posH = inl.getElement('wp:positionH');
+        final al = posH?.getElement('wp:align')?.innerText;
+        final po = posH?.getElement('wp:posOffset')?.innerText;
+        final px = po == null ? null : (double.tryParse(po) ?? 0) / 12700;
+        blocks.add(_Block(b.widget, b.w, b.h, al, px));
       }
     }
   }
 
   // Paragraph with drawings (logo, footer image etc.)
   if (blocks.isNotEmpty) {
+    // floating images: keep the left-to-right order of their page positions
+    if (blocks.length > 1 && blocks.every((b) => b.x != null)) {
+      blocks.sort((a, b) => a.x!.compareTo(b.x!));
+    }
     var h = 0.0;
     for (final b in blocks) {
       if (b.h > h) h = b.h;
@@ -503,6 +510,14 @@ _PRes _paragraph(XmlElement p, _Ctx ctx, double width) {
       align = pw.MainAxisAlignment.center;
     } else if (jc == 'right' || blocks.first.align == 'right') {
       align = pw.MainAxisAlignment.end;
+    } else if (blocks.first.x != null) {
+      // single floating image: place it by its page position (A4 assumed)
+      final mid = blocks.first.x! + blocks.first.w / 2;
+      if (mid > 595 * 0.4 && mid < 595 * 0.6) {
+        align = pw.MainAxisAlignment.center;
+      } else if (mid > 595 * 0.6) {
+        align = pw.MainAxisAlignment.end;
+      }
     }
     return _PRes(
       pw.Row(
@@ -676,7 +691,18 @@ Future<File> docxToPdf(String path, String name) async {
   final body = bodies.first;
 
   // Page setup
-  final sect = body.getElement('w:sectPr');
+  // Header / footer references can sit in an earlier section (inside a
+  // paragraph); later sections inherit them. Use the first one that has them.
+  final lastSect = body.getElement('w:sectPr');
+  XmlElement? hfSect;
+  for (final sp in xml.findAllElements('w:sectPr')) {
+    if (sp.getElement('w:headerReference') != null ||
+        sp.getElement('w:footerReference') != null) {
+      hfSect = sp;
+      break;
+    }
+  }
+  final sect = hfSect ?? lastSect;
   final pgSz = sect?.getElement('w:pgSz');
   final pgMar = sect?.getElement('w:pgMar');
   double tw(XmlElement? e, String attr, double def) {
@@ -696,7 +722,7 @@ Future<File> docxToPdf(String path, String name) async {
 
   final styles = _loadStyles(archive);
   final docRels = _loadRels(archive, 'word/document.xml');
-    String? refPath(String tag) {
+  String? refPath(String tag) {
     final refs = sect?.findElements(tag).toList() ?? <XmlElement>[];
     XmlElement? pick;
     for (final r in refs) {
@@ -709,7 +735,8 @@ Future<File> docxToPdf(String path, String name) async {
     pick ??= refs.isEmpty ? null : refs.first;
     final id = pick?.getAttribute('r:id');
     return id == null ? null : docRels[id];
-    }
+  }
+
   // Build the PDF; fit < 1 shrinks text a little (used when only a few rows
   // spill over to an extra page)
   Future<Uint8List> render(double fit) async {
