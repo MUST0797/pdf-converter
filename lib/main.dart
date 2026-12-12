@@ -13,8 +13,9 @@ import 'package:share_plus/share_plus.dart';
 
 import 'office_tools.dart';
 import 'pdf_image.dart';
-import 'pdf_tools.dart';
 import 'pdf_to_docx.dart';
+import 'pdf_tools.dart';
+import 'pdf_viewer.dart';
 
 void main() => runApp(const PdfApp());
 
@@ -130,7 +131,10 @@ class HomeScreen extends StatelessWidget {
           () => _go(context, const ImageToPdfScreen())),
       _Tool('TXT → PDF', Icons.text_snippet, true,
           () => _go(context, const TxtToPdfScreen())),
-      _Tool('DOCX → PDF', Icons.description, true,
+      _Tool(
+          'DOCX → PDF',
+          Icons.description,
+          true,
           () => _go(
               context,
               SinglePickScreen(
@@ -138,7 +142,10 @@ class HomeScreen extends StatelessWidget {
                   extension: 'docx',
                   icon: Icons.description,
                   onConvert: docxToPdf))),
-      _Tool('PDF → DOCX', Icons.picture_as_pdf, true,
+      _Tool(
+          'PDF → DOCX',
+          Icons.picture_as_pdf,
+          true,
           () => _go(
               context,
               SinglePickScreen(
@@ -154,6 +161,8 @@ class HomeScreen extends StatelessWidget {
           () => _go(context, const PdfMergeScreen())),
       _Tool('Remove Pages', Icons.content_cut, true,
           () => _go(context, const PdfRemovePagesScreen())),
+      _Tool('View PDF', Icons.visibility, true,
+          () => pickAndViewPdf(context)),
     ];
     final w = MediaQuery.of(context).size.width;
     const tile = 116.0;
@@ -206,6 +215,7 @@ const _tileColors = <Color>[
   Color(0xFF43A047), // Compress      (green)
   Color(0xFFD81B60), // Merge         (pink)
   Color(0xFFE53935), // Remove Pages  (red)
+  Color(0xFF00ACC1), // View PDF      (cyan)
 ];
 
 class _ToolCard extends StatelessWidget {
@@ -381,7 +391,8 @@ class _TxtToPdfScreenState extends State<TxtToPdfScreen> {
   Future<void> _convert() async {
     setState(() => _busy = true);
     try {
-      final base = _name!.replaceAll(RegExp(r'\.txt$', caseSensitive: false), '');
+      final base =
+          _name!.replaceAll(RegExp(r'\.txt$', caseSensitive: false), '');
       final file = await textToPdf(_text!, base);
       if (!mounted) return;
       Navigator.pushReplacement(
@@ -487,7 +498,7 @@ class ResultScreen extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => OpenFilex.open(file.path),
+                onPressed: () => openInApp(context, file),
                 icon: const Icon(Icons.open_in_new),
                 label: const Text('Open'),
               ),
@@ -614,7 +625,7 @@ class _MyFilesScreenState extends State<MyFilesScreen> {
                       title: Text(f.path.split('/').last,
                           maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text('$kb KB'),
-                      onTap: () => OpenFilex.open(f.path),
+                      onTap: () => openInApp(context, f),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
