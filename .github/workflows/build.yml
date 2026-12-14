@@ -52,6 +52,14 @@ jobs:
         run: |
           sed -i 's/android:label="[^"]*"/android:label="PDF Converter - Easy Convert"/' android/app/src/main/AndroidManifest.xml
 
+      - name: Ads and Android settings
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/><application#' $M
+          sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' $M
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
+          cat $M
+
       - name: App icon from logo
         run: |
           pip install --quiet pillow
