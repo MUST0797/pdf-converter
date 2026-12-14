@@ -19,6 +19,7 @@ dependencies:
   syncfusion_flutter_pdf: any
   printing: ^5.13.0
   image: any
+  google_mobile_ads: any
 
 flutter:
   uses-material-design: true
