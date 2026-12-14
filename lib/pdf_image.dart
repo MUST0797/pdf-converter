@@ -154,6 +154,7 @@ class ImagesResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AdManager.conversionDone(files.first.path);
     return Scaffold(
       appBar: AppBar(title: Text('${files.length} image(s) ready')),
       body: ListView.builder(
